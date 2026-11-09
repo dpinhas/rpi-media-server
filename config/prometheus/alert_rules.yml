@@ -45,7 +45,7 @@ groups:
           description: "Less than 5% disk space remaining on /mnt/data of {{ $labels.instance }}."
 
       - alert: LowMemory
-        expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) < 0.2
+        expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) < 0.1
         for: 2m
         labels:
           severity: warning
