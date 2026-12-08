@@ -14,8 +14,17 @@ alertmanager_container_uid: 65534
 alertmanager_container_gid: 65534
 
 # Routing / timing knobs (previously hardcoded in alertmanager.yml).
+# Tuned for a human reading Telegram, not a pager: without group_by every
+# alert instance was its own group, re-notifying at the 1m group_interval,
+# and a still-firing alert repeated every 3h. Grouping by alertname+instance
+# batches e.g. several containers on one host into a single message (the
+# instance label is kept because the message template prints it), and the
+# intervals below cut persistent/resolved chatter to at most ~daily repeats.
 alertmanager_resolve_timeout: 5m
-alertmanager_group_wait: 10s
-alertmanager_group_interval: 1m
-alertmanager_repeat_interval: 3h
+alertmanager_group_by:
+  - alertname
+  - instance
+alertmanager_group_wait: 30s
+alertmanager_group_interval: 30m
+alertmanager_repeat_interval: 24h
 alertmanager_telegram_api_url: https://api.telegram.org
