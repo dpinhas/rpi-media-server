@@ -19,9 +19,10 @@ global:
 
 route:
   receiver: 'telegram-notifications'
-  group_wait: 10s
-  group_interval: 1m
-  repeat_interval: 3h
+  group_by: ["alertname", "instance"]
+  group_wait: 30s
+  group_interval: 30m
+  repeat_interval: 24h
 
 receivers:
   - name: 'telegram-notifications'
