@@ -11,7 +11,7 @@ services:
       # editing them in place - so the container kept serving a six-month-old
       # copy of alert_rules.yml while the host file was current. Config changes
       # then require a container recreate to take effect, silently.
-      - ${PWD}/../config/prometheus:/etc/prometheus:ro
+      - ../config/prometheus:/etc/prometheus:ro
       - ${DATA_PATH}/config/prometheus/data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -39,7 +39,7 @@ services:
     container_name: alertmanager
     restart: unless-stopped
     volumes:
-      - ${PWD}/../config/alertmanager:/etc/alertmanager
+      - ../config/alertmanager:/etc/alertmanager
     command:
       - '--config.file=/etc/alertmanager/alertmanager.yml'
     ports:
@@ -55,7 +55,7 @@ services:
       # Directory, not a single file: git pull replaces files with new inodes,
       # which a single-file bind mount does not follow, so the container would
       # keep serving the pre-pull copy indefinitely.
-      - ${PWD}/../config/blackbox:/config:ro
+      - ../config/blackbox:/config:ro
     sysctls:
       net.ipv4.ping_group_range: "0 2147483647"
     command:
@@ -72,7 +72,7 @@ services:
       - /sys:/host/sys:ro
       - /:/rootfs:ro
       - /mnt/data:/mnt/data:ro
-      - ${PWD}/../config/custom_metrics/:/custom_metrics
+      - ../config/custom_metrics/:/custom_metrics
     command:
       - '--path.procfs=/host/proc'
       - '--path.sysfs=/host/sys'
@@ -103,4 +103,4 @@ services:
       - "${PING_EXPORTER_PORT}:9427"
     volumes:
       # Directory mount for the same inode reason as blackbox above.
-      - ${PWD}/../config/ping_exporter:/config:ro
+      - ../config/ping_exporter:/config:ro

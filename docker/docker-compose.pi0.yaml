@@ -10,7 +10,7 @@ services:
       # original inode and git pull replaces files, so edits to dynamic.yaml
       # would silently not reach Traefik until the container was recreated.
       # Read-only: Traefik writes only to /letsencrypt.
-      - ${PWD}/../config/traefik:/etc/traefik:ro
+      - ../config/traefik:/etc/traefik:ro
     ports:
       - "80:80"
       - "8080:8080"
@@ -117,7 +117,7 @@ services:
       - /sys:/host/sys:ro
       - /:/rootfs:ro
       - /mnt/data:/mnt/data:ro
-      - ${PWD}/../config/custom_metrics/:/custom_metrics
+      - ../config/custom_metrics/:/custom_metrics
     command:
       - '--path.procfs=/host/proc'
       - '--path.sysfs=/host/sys'
@@ -388,9 +388,9 @@ services:
       # mounting a directory would hide .storage and lose the instance.
       # Home Assistant also rewrites scenes.yaml from its UI editor, so this
       # needs the config/state separation, not a mount change.
-      - ${PWD}/../config/homeassistant/configuration.yaml:/config/configuration.yaml
-      - ${PWD}/../config/homeassistant/scenes.yaml:/config/scenes.yaml
-      - ${PWD}/../config/homeassistant/ui-lovelace.yaml:/config/ui-lovelace.yaml
+      - ../config/homeassistant/configuration.yaml:/config/configuration.yaml
+      - ../config/homeassistant/scenes.yaml:/config/scenes.yaml
+      - ../config/homeassistant/ui-lovelace.yaml:/config/ui-lovelace.yaml
       - /etc/localtime:/etc/localtime:ro
       - /run/dbus:/run/dbus:ro
     restart: unless-stopped
@@ -402,22 +402,22 @@ services:
     network_mode: host
 
   zigbee2mqtt:
-      container_name: zigbee2mqtt
-      image: ghcr.io/koenkk/zigbee2mqtt:${ZIGBEE2MQTT_TAG}
-      restart: unless-stopped
-      volumes:
-          - ${PWD}/../config/zigbee2mqtt:/app/data
-          - /run/udev:/run/udev:ro
-      ports:
-          - 8083:8080
-      environment:
-          - TZ=${TIMEZONE}
-      devices:
-          - /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0:/dev/ttyUSB0
-      depends_on:
-          - mosquitto
-      networks:
-          - pi0_network
+    container_name: zigbee2mqtt
+    image: ghcr.io/koenkk/zigbee2mqtt:${ZIGBEE2MQTT_TAG}
+    restart: unless-stopped
+    volumes:
+      - ../config/zigbee2mqtt:/app/data
+      - /run/udev:/run/udev:ro
+    ports:
+      - 8083:8080
+    environment:
+      - TZ=${TIMEZONE}
+    devices:
+      - /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0:/dev/ttyUSB0
+    depends_on:
+      - mosquitto
+    networks:
+      - pi0_network
 
   mosquitto:
     image: eclipse-mosquitto:${MOSQUITTO_TAG}
