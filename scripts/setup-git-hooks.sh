@@ -153,6 +153,18 @@ EOF
     print_success "Post-receive hook created at $hook_file"
 }
 
+# Function to setup tracked post-merge hook (deploy to both Pis)
+setup_post_merge_hook() {
+    print_status "Setting up tracked post-merge hook (.githooks/post-merge)..."
+
+    git config core.hooksPath .githooks
+    chmod +x "$PWD/.githooks/post-merge" "$PWD/scripts/deploy-after-merge.sh"
+
+    print_success "core.hooksPath set to .githooks"
+    print_status "After merging to main and running 'git pull', both Pis are"
+    print_status "updated in the background. Log: ~/.local/state/rpi-media-server/post-merge-deploy.log"
+}
+
 # Function to show current hook status
 show_hook_status() {
     local hook_dir=".git/hooks"
@@ -167,6 +179,11 @@ show_hook_status() {
             print_warning "✗ $hook hook is not installed"
         fi
     done
+    if [[ "$(git config core.hooksPath 2>/dev/null)" == ".githooks" ]]; then
+        print_success "✓ post-merge hook is installed (core.hooksPath -> .githooks)"
+    else
+        print_warning "✗ post-merge hook is not installed (run with --post-merge)"
+    fi
     echo
 }
 
@@ -182,6 +199,7 @@ show_help() {
     echo "  --post-commit        Setup post-commit hook"
     echo "  --pre-push           Setup pre-push hook"
     echo "  --post-receive       Setup post-receive hook (for bare repos)"
+    echo "  --post-merge         Enable tracked .githooks/post-merge deploy hook"
     echo
     echo "This script helps configure git hooks for automatic pi1 node updates."
     echo "Recommended: Use --all to setup the most useful hooks."
@@ -233,6 +251,9 @@ main() {
                 ;;
             --post-receive)
                 setup_post_receive_hook
+                ;;
+            --post-merge)
+                setup_post_merge_hook
                 ;;
             *)
                 print_error "Unknown option: $1"

@@ -127,6 +127,30 @@ ansible-playbook playbooks/deploy.yaml -l pi1 --tags alertmanager \
   --vault-password-file .vault_pass
 ```
 
+### Automatic deploy after merging (post-merge hook)
+
+Enable the tracked hook once per clone:
+
+```shell
+scripts/setup-git-hooks.sh --post-merge
+```
+
+Then merge to `main` on GitHub and run `git pull` on this Mac. The
+`.githooks/post-merge` hook launches `scripts/deploy-after-merge.sh` in the
+background: it fast-forward pulls both Pis (failing loudly — discarding
+nothing — if a Pi's tree is dirty in a touched file), runs targeted Ansible
+tags derived from the changed paths, and verifies each Pi ends up at the
+Mac's new HEAD. Progress and failures go to
+`~/.local/state/rpi-media-server/post-merge-deploy.log`, and failures also
+send a Telegram alert via the vault bot. The hook always exits 0 so a
+deploy failure never breaks the git operation.
+
+Manual runs: `scripts/deploy-after-merge.sh [--dry-run] [--only pi0|pi1]`.
+Known limits: it only fires on a pull/merge on `main` in a clone where it's
+enabled; docs-only changes skip Ansible entirely. Bind-mounted config file
+changes (e.g. Prometheus YAML) may still need a service restart beyond
+what `compose up -d` triggers.
+
 ## Host key verification
 
 `host_key_checking` is **enabled** in `ansible.cfg`. Seed the two Pis once,
