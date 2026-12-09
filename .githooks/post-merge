@@ -1,0 +1,20 @@
+#!/bin/bash
+# Tracked post-merge hook: after a pull/merge on main, deploy to both Pis
+# in the background (git pull on the Pis + targeted Ansible from this Mac).
+#
+# Enable with: scripts/setup-git-hooks.sh --post-merge
+#   (sets core.hooksPath to this .githooks directory)
+# Always exits 0: a deploy failure must never break the git operation.
+# Progress/failures go to ~/.local/state/rpi-media-server/post-merge-deploy.log
+# Set DEPLOY_AFTER_MERGE_DRY_RUN=1 to spawn the deploy in dry-run mode.
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 0
+
+DEPLOY_ARGS=()
+if [ -n "${DEPLOY_AFTER_MERGE_DRY_RUN:-}" ]; then
+  DEPLOY_ARGS+=(--dry-run)
+fi
+
+POST_MERGE_HOOK=1 "$REPO_DIR/scripts/deploy-after-merge.sh" --background "${DEPLOY_ARGS[@]}" || true
+
+exit 0
