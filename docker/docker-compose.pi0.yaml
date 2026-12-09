@@ -402,22 +402,22 @@ services:
     network_mode: host
 
   zigbee2mqtt:
-      container_name: zigbee2mqtt
-      image: ghcr.io/koenkk/zigbee2mqtt:${ZIGBEE2MQTT_TAG}
-      restart: unless-stopped
-      volumes:
-          - ../config/zigbee2mqtt:/app/data
-          - /run/udev:/run/udev:ro
-      ports:
-          - 8083:8080
-      environment:
-          - TZ=${TIMEZONE}
-      devices:
-          - /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0:/dev/ttyUSB0
-      depends_on:
-          - mosquitto
-      networks:
-          - pi0_network
+    container_name: zigbee2mqtt
+    image: ghcr.io/koenkk/zigbee2mqtt:${ZIGBEE2MQTT_TAG}
+    restart: unless-stopped
+    volumes:
+      - ../config/zigbee2mqtt:/app/data
+      - /run/udev:/run/udev:ro
+    ports:
+      - 8083:8080
+    environment:
+      - TZ=${TIMEZONE}
+    devices:
+      - /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0:/dev/ttyUSB0
+    depends_on:
+      - mosquitto
+    networks:
+      - pi0_network
 
   mosquitto:
     image: eclipse-mosquitto:${MOSQUITTO_TAG}
