@@ -94,7 +94,9 @@ To deploy the media server on Kubernetes, follow the instructions in the [kubern
 
 If you prefer using Ansible for automating the setup and deployment of your Raspberry Pi media server, this repository also includes Ansible playbooks and tasks. The Ansible setup allows you to configure and deploy the media server easily.
 
-To use Ansible for setting up and deploying the media server, follow the instructions in the [ansible](docs/ansible.md) directory.
+To use Ansible for setting up and deploying the media server, follow the instructions in the [ansible](ansible/) directory.
+
+> Agents/operators: see [AGENTS.md](AGENTS.md) for the deployment runbook, vault handling rules, and operational gotchas.
 
 ## Contributing
 
